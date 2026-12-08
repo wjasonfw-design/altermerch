@@ -4,11 +4,13 @@
 //  price: angka rupiah, atau null kalau belum diumumkan
 //  image: path gambar di assets/img/ (kosongkan untuk placeholder)
 //  Gambar produk non-jersey saat ini = MOCKUP SAMPLE, ganti dengan foto asli
+//  featured: true → tampil di "Koleksi Unggulan" beranda (maks. 4)
 //  links: opsional, link produk spesifik di marketplace
 // ============================================================
 window.PRODUCTS = [
   {
     id: "homura-tee",
+    featured: true,
     name: "Homura Tee",
     category: "Apparel",
     game: "Umum",
@@ -20,6 +22,7 @@ window.PRODUCTS = [
   },
   {
     id: "hoodie-po",
+    featured: true,
     name: "Alter Ego Hoodie",
     category: "Apparel",
     game: "Umum",
@@ -42,6 +45,7 @@ window.PRODUCTS = [
   },
   {
     id: "photocard-mlbb",
+    featured: true,
     name: "Photocard Set — MLBB",
     category: "Koleksi",
     game: "MLBB",
@@ -64,6 +68,7 @@ window.PRODUCTS = [
   },
   {
     id: "keychain",
+    featured: true,
     name: "Acrylic Keychain",
     category: "Aksesoris",
     game: "Umum",

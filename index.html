@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=3" />
+  <link rel="stylesheet" href="assets/style.css?v=4" />
 </head>
 <body>
   <header class="nav">
@@ -22,7 +22,7 @@
         <span>ALTER<b>MERCH</b></span>
       </a>
       <nav class="nav-links" id="navLinks">
-        <a href="#katalog">Katalog</a>
+        <a href="katalog.html">Katalog</a>
         <a href="#jersey">Jersey</a>
         <a href="#belanja">Tempat Belanja</a>
         <a href="#faq">FAQ</a>
@@ -38,7 +38,7 @@
         <h1>WEAR<br />THE <span class="accent">MASK.</span></h1>
         <p class="lead">Koleksi resmi untuk fans Alter Ego. Dari apparel sampai koleksi roster MLBB dan PUBG Mobile, setiap pembelian ikut mendukung tim.</p>
         <div class="hero-cta">
-          <a href="#katalog" class="btn btn-primary">Lihat Koleksi</a>
+          <a href="katalog.html" class="btn btn-primary">Lihat Koleksi</a>
           <a href="#belanja" class="btn btn-ghost">Belanja di Marketplace</a>
         </div>
       </div>
@@ -54,18 +54,29 @@
       </div>
     </section>
 
-    <section id="katalog" class="section">
+    <section id="unggulan" class="section">
       <div class="container">
-        <div class="section-head">
-          <h2>Katalog</h2>
-          <p>Koleksi baru akan dirilis bertahap. Tandai produk favoritmu dan tanya admin untuk info drop.</p>
+        <div class="section-head row">
+          <div>
+            <h2>Koleksi Unggulan</h2>
+            <p>Pilihan teratas dari drop yang akan datang.</p>
+          </div>
+          <a href="katalog.html" class="btn btn-ghost btn-sm">Lihat semua produk →</a>
         </div>
-        <div class="filters" id="filters" role="tablist" aria-label="Filter kategori"></div>
-        <div class="grid" id="productGrid"></div>
+        <div class="grid" id="featuredGrid"></div>
       </div>
     </section>
 
-    <section id="jersey" class="section section-dark">
+    <section id="kategori" class="section section-dark">
+      <div class="container">
+        <div class="section-head">
+          <h2>Belanja per Kategori</h2>
+        </div>
+        <div class="cats" id="categoryTiles"></div>
+      </div>
+    </section>
+
+    <section id="jersey" class="section">
       <div class="container">
         <div class="section-head">
           <h2>Jersey Resmi</h2>
@@ -75,7 +86,7 @@
       </div>
     </section>
 
-    <section id="belanja" class="section">
+    <section id="belanja" class="section section-dark">
       <div class="container">
         <div class="section-head">
           <h2>Tempat Belanja</h2>
@@ -85,7 +96,7 @@
       </div>
     </section>
 
-    <section id="faq" class="section section-dark">
+    <section id="faq" class="section">
       <div class="container narrow">
         <div class="section-head">
           <h2>FAQ</h2>
@@ -129,8 +140,8 @@
     </div>
   </div>
 
-  <script src="assets/config.js?v=3"></script>
-  <script src="assets/products.js?v=3"></script>
-  <script src="assets/app.js?v=3"></script>
+  <script src="assets/config.js?v=4"></script>
+  <script src="assets/products.js?v=4"></script>
+  <script src="assets/app.js?v=4"></script>
 </body>
 </html>

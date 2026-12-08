@@ -9,8 +9,8 @@ Buka file, klik ikon pensil ✏️, ubah, lalu klik **Commit changes**. Website 
 | Mau ubah apa | File |
 |---|---|
 | Link Tokopedia, Shopee, toko resmi, Instagram, nomor WhatsApp admin | `assets/config.js` |
-| Tambah / ubah produk, harga, status (tersedia / pre-order / segera hadir) | `assets/products.js` |
-| Teks halaman (judul, FAQ, dll.) | `index.html` |
+| Tambah / ubah produk, harga, status, produk unggulan beranda (`featured: true`) | `assets/products.js` |
+| Teks beranda (judul, FAQ, dll.) / halaman katalog | `index.html` / `katalog.html` |
 | Warna brand | bagian atas `assets/style.css` |
 
 ### Ganti logo & foto produk

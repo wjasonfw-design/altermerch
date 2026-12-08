@@ -23,54 +23,90 @@
   const waLink = (text) =>
     cfg.whatsapp ? `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}` : "";
 
-  // ---------- Filters ----------
-  const filters = [
-    { key: "all", label: "Semua" },
-    ...[...new Set(products.map((p) => p.category))].map((c) => ({ key: "cat:" + c, label: c })),
-    ...[...new Set(products.map((p) => p.game).filter((g) => g && g !== "Umum"))].map((g) => ({ key: "game:" + g, label: g })),
-  ];
-  let active = "all";
-  const filterEl = document.getElementById("filters");
-  filterEl.innerHTML = filters
-    .map((f) => `<button class="chip${f.key === active ? " active" : ""}" data-key="${esc(f.key)}" role="tab">${esc(f.label)}</button>`)
-    .join("");
-  filterEl.addEventListener("click", (e) => {
-    const btn = e.target.closest(".chip");
-    if (!btn) return;
-    active = btn.dataset.key;
-    filterEl.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === btn));
-    renderGrid();
-  });
-
-  // ---------- Grid ----------
-  const grid = document.getElementById("productGrid");
-  function renderGrid() {
-    const list = products.filter((p) => {
-      if (active === "all") return true;
-      const [type, val] = active.split(":");
-      return type === "cat" ? p.category === val : p.game === val;
+  const $ = (id) => document.getElementById(id);
+  const cardHTML = (p) => {
+    const s = STATUS[p.status] || STATUS.soon;
+    return `<button class="card" data-id="${esc(p.id)}">
+      <div class="thumb">${thumb(p)}<span class="badge ${s.cls}">${s.label}</span></div>
+      <div class="card-body">
+        <span class="card-meta">${esc(p.category)}${p.game && p.game !== "Umum" ? " · " + esc(p.game) : ""}</span>
+        <h3 class="card-title">${esc(p.name)}</h3>
+        <span class="card-price">${rupiah(p.price)}</span>
+      </div>
+    </button>`;
+  };
+  const bindCards = (el) =>
+    el.addEventListener("click", (e) => {
+      const card = e.target.closest(".card");
+      if (card) openModal(products.find((p) => p.id === card.dataset.id));
     });
-    grid.innerHTML = list.length
-      ? list
-          .map((p) => {
-            const s = STATUS[p.status] || STATUS.soon;
-            return `<button class="card" data-id="${esc(p.id)}">
-              <div class="thumb">${thumb(p)}<span class="badge ${s.cls}">${s.label}</span></div>
-              <div class="card-body">
-                <span class="card-meta">${esc(p.category)}${p.game && p.game !== "Umum" ? " · " + esc(p.game) : ""}</span>
-                <h3 class="card-title">${esc(p.name)}</h3>
-                <span class="card-price">${rupiah(p.price)}</span>
-              </div>
-            </button>`;
-          })
-          .join("")
-      : `<p class="empty">Belum ada produk di kategori ini.</p>`;
+  const categories = [...new Set(products.map((p) => p.category))];
+
+  // ---------- Beranda: unggulan ----------
+  const featuredEl = $("featuredGrid");
+  if (featuredEl) {
+    let list = products.filter((p) => p.featured);
+    if (!list.length) list = products.slice(0, 4);
+    featuredEl.innerHTML = list.slice(0, 4).map(cardHTML).join("");
+    bindCards(featuredEl);
   }
-  grid.addEventListener("click", (e) => {
-    const card = e.target.closest(".card");
-    if (card) openModal(products.find((p) => p.id === card.dataset.id));
-  });
-  renderGrid();
+
+  // ---------- Beranda: kotak kategori ----------
+  const tilesEl = $("categoryTiles");
+  if (tilesEl) {
+    const tiles = categories.map((c) => {
+      const items = products.filter((p) => p.category === c);
+      const cover = (items.find((p) => p.image) || {}).image;
+      return { label: c, count: items.length + " produk", href: "katalog.html?kategori=" + encodeURIComponent(c), img: cover };
+    });
+    if (jerseys.length) tiles.push({ label: "Jersey", count: jerseys.length + " produk", href: "#jersey", img: jerseys[0].image, light: true });
+    tilesEl.innerHTML = tiles
+      .map((t) => `<a class="cat${t.light ? " cat-light" : ""}" href="${esc(t.href)}">
+        ${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" />` : ""}
+        <span class="cat-label"><b>${esc(t.label)}</b><small>${esc(t.count)}</small></span></a>`)
+      .join("");
+  }
+
+  // ---------- Halaman katalog: filter + grid ----------
+  const filterEl = $("filters");
+  const grid = $("productGrid");
+  if (filterEl && grid) {
+    const filters = [
+      { key: "all", label: "Semua" },
+      ...categories.map((c) => ({ key: "cat:" + c, label: c })),
+      ...[...new Set(products.map((p) => p.game).filter((g) => g && g !== "Umum"))].map((g) => ({ key: "game:" + g, label: g })),
+    ];
+    const qs = new URLSearchParams(location.search);
+    let active = qs.get("kategori") ? "cat:" + qs.get("kategori") : qs.get("game") ? "game:" + qs.get("game") : "all";
+    if (!filters.some((f) => f.key === active)) active = "all";
+    const drawFilters = () =>
+      (filterEl.innerHTML = filters
+        .map((f) => `<button class="chip${f.key === active ? " active" : ""}" data-key="${esc(f.key)}" role="tab">${esc(f.label)}</button>`)
+        .join(""));
+    const renderGrid = () => {
+      const list = products.filter((p) => {
+        if (active === "all") return true;
+        const [type, val] = active.split(":");
+        return type === "cat" ? p.category === val : p.game === val;
+      });
+      grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">Belum ada produk di kategori ini.</p>`;
+      const cnt = $("resultCount");
+      if (cnt) cnt.textContent = list.length + " produk";
+    };
+    filterEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      active = btn.dataset.key;
+      drawFilters();
+      renderGrid();
+      const [type, val] = active.split(":");
+      const url = active === "all" ? location.pathname : `${location.pathname}?${type === "cat" ? "kategori" : "game"}=${encodeURIComponent(val)}`;
+      history.replaceState(null, "", url);
+    });
+    drawFilters();
+    renderGrid();
+    bindCards(grid);
+  }
 
   // ---------- Modal ----------
   const modal = document.getElementById("modal");
@@ -114,7 +150,7 @@
 
   // ---------- Jersey ----------
   const jerseyLink = cfg.links.official || cfg.links.tokopedia || cfg.links.shopee;
-  document.getElementById("jerseyList").innerHTML = jerseys
+  if ($("jerseyList")) $("jerseyList").innerHTML = jerseys
     .map((j) => `<div class="jersey">
       ${j.image ? `<div class="jersey-img"><img src="${esc(j.image)}" alt="${esc(j.name)}" loading="lazy" /><span class="badge badge-ready">Ready Stock</span></div>` : ""}
       <div class="jersey-info"><h3>${esc(j.name)}</h3><p>${rupiah(j.price)}</p>
@@ -128,7 +164,7 @@
     { key: "shopee", name: "Shopee", desc: "Voucher, cashback & Shopee Live." },
     { key: "instagram", name: "Instagram", desc: "Info drop terbaru & pengumuman pre-order." },
   ].filter((s) => cfg.links[s.key]);
-  document.getElementById("stores").innerHTML = stores
+  if ($("stores")) $("stores").innerHTML = stores
     .map((s) => `<a class="store" href="${esc(cfg.links[s.key])}" target="_blank" rel="noopener">
       <span class="store-name">${s.name}</span><p>${s.desc}</p><span class="go">Kunjungi →</span></a>`)
     .join("");

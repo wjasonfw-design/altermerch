@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alter Merch — Merchandise Resmi Alter Ego Esports</title>
+  <meta name="description" content="Merchandise resmi Alter Ego Esports: kaos, hoodie, photocard, keychain, dan lainnya. Belanja di Tokopedia, Shopee, dan toko resmi." />
+  <meta property="og:title" content="Alter Merch — Merchandise Resmi Alter Ego" />
+  <meta property="og:description" content="Wear the mask. Merchandise resmi Alter Ego Esports." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo" aria-label="Alter Merch beranda">
+        <img src="assets/img/logo.svg" alt="" class="logo-mark" />
+        <span>ALTER<b>MERCH</b></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#katalog">Katalog</a>
+        <a href="#jersey">Jersey</a>
+        <a href="#belanja">Tempat Belanja</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Merchandise resmi Alter Ego Esports</p>
+        <h1>WEAR<br />THE <span class="accent">MASK.</span></h1>
+        <p class="lead">Koleksi resmi untuk fans Alter Ego. Dari apparel sampai koleksi roster MLBB dan PUBG Mobile, setiap pembelian ikut mendukung tim.</p>
+        <div class="hero-cta">
+          <a href="#katalog" class="btn btn-primary">Lihat Koleksi</a>
+          <a href="#belanja" class="btn btn-ghost">Belanja di Marketplace</a>
+        </div>
+      </div>
+      <div class="hero-mask" aria-hidden="true"></div>
+    </section>
+
+    <section class="strip">
+      <div class="container strip-inner">
+        <span>✦ Produk 100% resmi</span>
+        <span>✦ Kirim ke seluruh Indonesia</span>
+        <span>✦ Drop terbatas</span>
+        <span>✦ Pre-order dibuka berkala</span>
+      </div>
+    </section>
+
+    <section id="katalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Katalog</h2>
+          <p>Koleksi baru akan dirilis bertahap. Tandai produk favoritmu dan tanya admin untuk info drop.</p>
+        </div>
+        <div class="filters" id="filters" role="tablist" aria-label="Filter kategori"></div>
+        <div class="grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <section id="jersey" class="section section-dark">
+      <div class="container">
+        <div class="section-head">
+          <h2>Jersey Resmi</h2>
+          <p>Jersey musim ini tersedia di toko resmi dan marketplace.</p>
+        </div>
+        <div class="jersey-list" id="jerseyList"></div>
+      </div>
+    </section>
+
+    <section id="belanja" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Tempat Belanja</h2>
+          <p>Belanja hanya di kanal resmi agar produkmu dijamin asli.</p>
+        </div>
+        <div class="stores" id="stores"></div>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-dark">
+      <div class="container narrow">
+        <div class="section-head">
+          <h2>FAQ</h2>
+        </div>
+        <details>
+          <summary>Bagaimana sistem pre-order?</summary>
+          <p>Produk berlabel <b>Pre-order</b> diproduksi setelah periode pemesanan ditutup. Estimasi pengiriman diumumkan di halaman produk marketplace dan Instagram resmi.</p>
+        </details>
+        <details>
+          <summary>Kapan produk "Segera Hadir" dirilis?</summary>
+          <p>Jadwal drop diumumkan lewat Instagram resmi Alter Ego. Kamu juga bisa tanya admin lewat tombol "Tanya Admin" di setiap produk.</p>
+        </details>
+        <details>
+          <summary>Apakah produk ini resmi?</summary>
+          <p>Ya. Semua produk Alter Merch adalah merchandise resmi yang sudah disetujui Alter Ego Esports.</p>
+        </details>
+        <details>
+          <summary>Pengiriman ke mana saja?</summary>
+          <p>Ke seluruh Indonesia lewat ekspedisi yang tersedia di Tokopedia dan Shopee.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="logo"><img src="assets/img/logo.svg" alt="" class="logo-mark" /><span>ALTER<b>MERCH</b></span></div>
+        <p class="muted">Merchandise resmi Alter Ego Esports.</p>
+      </div>
+      <div class="footer-links" id="footerLinks"></div>
+    </div>
+    <div class="container muted small">© <span id="year"></span> Alter Ego Esports. Semua hak dilindungi.</div>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close aria-label="Tutup">✕</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/products.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

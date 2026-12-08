@@ -18,7 +18,7 @@
   const thumb = (p) =>
     p.image
       ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" />`
-      : `<img class="ph" src="assets/img/logo.svg" alt="" /><span class="ph-label">Foto segera hadir</span>`;
+      : `<img class="ph" src="assets/img/logo.png" alt="" /><span class="ph-label">Foto segera hadir</span>`;
 
   const waLink = (text) =>
     cfg.whatsapp ? `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}` : "";
@@ -115,8 +115,10 @@
   // ---------- Jersey ----------
   const jerseyLink = cfg.links.official || cfg.links.tokopedia || cfg.links.shopee;
   document.getElementById("jerseyList").innerHTML = jerseys
-    .map((j) => `<div class="jersey"><div><h3>${esc(j.name)}</h3><p>${rupiah(j.price)}</p></div>
-      ${jerseyLink ? `<a class="btn btn-ghost btn-sm" href="${esc(jerseyLink)}" target="_blank" rel="noopener">Beli</a>` : ""}</div>`)
+    .map((j) => `<div class="jersey">
+      ${j.image ? `<div class="jersey-img"><img src="${esc(j.image)}" alt="${esc(j.name)}" loading="lazy" /><span class="badge badge-ready">Ready Stock</span></div>` : ""}
+      <div class="jersey-info"><h3>${esc(j.name)}</h3><p>${rupiah(j.price)}</p>
+      ${jerseyLink ? `<a class="btn btn-primary btn-sm" href="${esc(jerseyLink)}" target="_blank" rel="noopener">Beli</a>` : ""}</div></div>`)
     .join("");
 
   // ---------- Stores ----------

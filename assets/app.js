@@ -15,6 +15,9 @@
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const byId = (id) => products.find((p) => p.id === id);
   const canBuy = (p) => p && p.price != null && (p.status === "ready" || p.status === "preorder");
+  const ORDER = { ready: 0, preorder: 1, soon: 2 };
+  const sortByStatus = (list) =>
+    list.map((p, i) => [p, i]).sort((a, b) => (ORDER[a[0].status] ?? 3) - (ORDER[b[0].status] ?? 3) || a[1] - b[1]).map((x) => x[0]);
 
   const thumb = (p) =>
     p.image
@@ -59,23 +62,101 @@
     saveCart();
   }
 
+  // ---------- Wishlist (produk Segera Hadir) ----------
+  const WISH_KEY = "altermerch_wishlist_v1";
+  const CID_KEY = "altermerch_cid";
+  let wish = [];
+  try {
+    wish = (JSON.parse(localStorage.getItem(WISH_KEY)) || []).filter((id) => byId(id));
+  } catch (e) {}
+  let cid = localStorage.getItem(CID_KEY);
+  if (!cid) {
+    cid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem(CID_KEY, cid);
+  }
+  const canWish = (p) => p && p.status === "soon";
+  const inWish = (id) => wish.includes(id);
+  let counts = {};
+
+  // Kirim data minat ke Google Sheet (lihat tools/wishlist-apps-script.gs)
+  function track(action, p, extra) {
+    if (!cfg.wishlistEndpoint) return Promise.resolve(false);
+    const body = new URLSearchParams(Object.assign({ action, product: p.id, productName: p.name, cid, page: location.pathname }, extra || {}));
+    return fetch(cfg.wishlistEndpoint, { method: "POST", mode: "no-cors", body })
+      .then(() => true)
+      .catch(() => false);
+  }
+  function loadCounts() {
+    if (!cfg.wishlistEndpoint) return;
+    fetch(cfg.wishlistEndpoint)
+      .then((r) => r.json())
+      .then((d) => {
+        counts = (d && d.counts) || {};
+        refreshCards();
+      })
+      .catch(() => {});
+  }
+  const countFor = (id) => Math.max(counts[id] || 0, inWish(id) ? 1 : 0);
+  const waitText = (id) => {
+    const n = countFor(id);
+    return cfg.wishlistEndpoint && n > 0 ? `❤ ${n} orang menunggu` : "";
+  };
+
+  function toggleWish(id) {
+    const p = byId(id);
+    if (!canWish(p)) return;
+    const was = inWish(id);
+    if (was) wish = wish.filter((x) => x !== id);
+    else wish.push(id);
+    localStorage.setItem(WISH_KEY, JSON.stringify(wish));
+    if (cfg.wishlistEndpoint) counts[id] = Math.max(0, (counts[id] || 0) + (was ? -1 : 1));
+    track(was ? "remove" : "add", p);
+    toast(was ? "Dihapus dari wishlist" : "❤ Masuk wishlist, kami kabari saat rilis!");
+    refreshCards();
+    updateBadges();
+    if (!drawer.hidden && step === "wish") renderCart();
+  }
+
   // ---------- Kartu produk ----------
   const cardHTML = (p) => {
     const s = STATUS[p.status] || STATUS.soon;
-    return `<button class="card" data-id="${esc(p.id)}">
-      <div class="${thumbCls(p)}">${thumb(p)}<span class="badge ${s.cls}">${s.label}</span></div>
+    const heart = canWish(p)
+      ? `<button class="heart${inWish(p.id) ? " on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${inWish(p.id)}" aria-label="Wishlist ${esc(p.name)}">${inWish(p.id) ? "♥" : "♡"}</button>`
+      : "";
+    return `<div class="card" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.name)}">
+      <div class="${thumbCls(p)}">${thumb(p)}<span class="badge ${s.cls}">${s.label}</span>${heart}</div>
       <div class="card-body">
         <span class="card-meta">${esc(p.category)}${p.game && p.game !== "Umum" ? " · " + esc(p.game) : ""}</span>
         <h3 class="card-title">${esc(p.name)}</h3>
         <span class="card-price">${rupiah(p.price)}</span>
+        ${canWish(p) ? `<span class="card-wait" data-wait="${esc(p.id)}">${waitText(p.id)}</span>` : ""}
       </div>
-    </button>`;
+    </div>`;
   };
-  const bindCards = (el) =>
+  const bindCards = (el) => {
     el.addEventListener("click", (e) => {
+      const h = e.target.closest("[data-wish]");
+      if (h) return toggleWish(h.dataset.wish);
       const card = e.target.closest(".card");
       if (card) openModal(byId(card.dataset.id));
     });
+    el.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card")) {
+        e.preventDefault();
+        openModal(byId(e.target.dataset.id));
+      }
+    });
+  };
+  function refreshCards() {
+    document.querySelectorAll("[data-wish]").forEach((b) => {
+      const on = inWish(b.dataset.wish);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+      if (b.classList.contains("heart")) b.textContent = on ? "♥" : "♡";
+      else b.textContent = on ? "♥ Ada di Wishlist" : "♡ Tambah ke Wishlist";
+    });
+    document.querySelectorAll("[data-wait]").forEach((el) => (el.textContent = waitText(el.dataset.wait)));
+  }
   const categories = [...new Set(products.map((p) => p.category))];
 
   // ---------- Beranda: unggulan ----------
@@ -83,7 +164,7 @@
   if (featuredEl) {
     let list = products.filter((p) => p.featured);
     if (!list.length) list = products.slice(0, 4);
-    featuredEl.innerHTML = list.slice(0, 4).map(cardHTML).join("");
+    featuredEl.innerHTML = sortByStatus(list).slice(0, 4).map(cardHTML).join("");
     bindCards(featuredEl);
   }
 
@@ -130,7 +211,19 @@
         const [type, val] = active.split(":");
         return type === "cat" ? p.category === val : p.game === val;
       });
-      grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">Belum ada produk di kategori ini.</p>`;
+      const groups = [
+        ["ready", "Tersedia sekarang", ""],
+        ["preorder", "Pre-order", "Dipesan dulu, diproduksi setelah periode pre-order ditutup."],
+        ["soon", "Segera hadir", "Klik ♡ untuk wishlist. Produk dengan peminat terbanyak kami rilis duluan!"],
+      ];
+      const html = groups
+        .map(([st, title, sub]) => {
+          const g = list.filter((p) => (p.status || "soon") === st);
+          if (!g.length) return "";
+          return `<div class="group-head"><h2>${title} <span>${g.length}</span></h2>${sub ? `<p>${sub}</p>` : ""}</div>${g.map(cardHTML).join("")}`;
+        })
+        .join("");
+      grid.innerHTML = html || `<p class="empty">Belum ada produk di kategori ini.</p>`;
       const cnt = $("resultCount");
       if (cnt) cnt.textContent = list.length + " produk";
     };
@@ -147,6 +240,11 @@
     drawFilters();
     renderGrid();
     bindCards(grid);
+    if (qs.get("status") === "soon") {
+      const heads = grid.querySelectorAll(".group-head");
+      const last = heads[heads.length - 1];
+      if (last) setTimeout(() => last.scrollIntoView({ behavior: "smooth" }), 100);
+    }
   }
 
   // ---------- Modal produk ----------
@@ -212,10 +310,31 @@
                  <button type="button" class="btn btn-primary" id="addBtn">🛒 Tambah ke Keranjang</button>
                </div>
                <p class="form-err" id="varErr" hidden>Pilih ${noun} dulu ya.</p>`
-            : `<div class="notice">${p.status === "soon" ? "Produk ini belum dirilis. Pantau info drop-nya!" : "Harga belum diumumkan."}</div>`
+            : canWish(p)
+            ? `<div class="wish-box">
+                 <button type="button" class="btn btn-primary block wish-btn${inWish(p.id) ? " on" : ""}" data-wish="${esc(p.id)}">${inWish(p.id) ? "♥ Ada di Wishlist" : "♡ Tambah ke Wishlist"}</button>
+                 <span class="card-wait center" data-wait="${esc(p.id)}">${waitText(p.id)}</span>
+                 <form class="notify" id="notifyForm">
+                   <label for="notifyWa">Mau dikabari saat rilis? (opsional)</label>
+                   <div class="notify-row"><input id="notifyWa" name="wa" inputmode="tel" placeholder="No. WhatsApp, mis. 0812..." autocomplete="tel" /><button class="btn btn-ghost btn-sm" type="submit">Kabari saya</button></div>
+                   <small class="muted">Nomor hanya dipakai untuk info rilis produk Alter Merch.</small>
+                 </form>
+               </div>`
+            : `<div class="notice">Harga belum diumumkan.</div>`
         }
         ${marketplaceButtons(p)}
       </div>`;
+    const nf = $("notifyForm");
+    if (nf)
+      nf.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const wa = nf.wa.value.replace(/[^0-9+]/g, "");
+        if (wa.length < 9) return toast("Nomor WhatsApp belum benar");
+        if (!inWish(p.id)) toggleWish(p.id);
+        track("notify", p, { wa });
+        nf.innerHTML = `<p class="ok">✅ Siap! Kami kabari lewat WhatsApp saat ${esc(p.name)} rilis.</p>`;
+      });
+    modalBody.querySelectorAll(".wish-btn").forEach((b) => b.addEventListener("click", () => toggleWish(p.id)));
     if (buyable) {
       const pick = $("variantPick");
       if (pick)
@@ -266,8 +385,8 @@
   document.body.appendChild(drawer);
   let step = "cart";
 
-  function openDrawer() {
-    if (step === "done") step = "cart";
+  function openDrawer(mode) {
+    if (step === "done" || mode === "wish" || step === "wish") step = mode === "wish" ? "wish" : "cart";
     renderCart();
     drawer.hidden = false;
     document.body.style.overflow = "hidden";
@@ -284,6 +403,10 @@
       el.textContent = n;
       el.hidden = n === 0;
     });
+    document.querySelectorAll(".wish-count").forEach((el) => {
+      el.textContent = wish.length;
+      el.hidden = wish.length === 0;
+    });
   }
 
   function renderCart() {
@@ -291,6 +414,24 @@
     const body = $("drawerBody");
     const foot = $("drawerFoot");
     if (step === "done") return;
+    if (step === "wish") {
+      $("drawerTitle").textContent = `Wishlist (${wish.length})`;
+      body.innerHTML = wish.length
+        ? `<p class="muted small-note">Produk yang kamu tunggu. Wishlist membantu kami menentukan produk mana yang dirilis duluan.</p>` +
+          wish
+            .map((id) => {
+              const p = byId(id);
+              return `<div class="cart-line">
+              <div class="${thumbCls(p)} mini">${thumb(p)}</div>
+              <div class="cl-info"><b>${esc(p.name)}</b><span class="muted">${esc(p.category)} · Segera hadir</span>
+              <span class="card-wait" data-wait="${esc(p.id)}">${waitText(p.id)}</span>
+              <div class="cl-actions"><button class="link-btn" data-open="${esc(p.id)}">Lihat detail</button><button class="link-btn" data-unwish="${esc(p.id)}">Hapus</button></div></div></div>`;
+            })
+            .join("")
+        : `<div class="cart-empty"><div class="big">♡</div><p>Wishlist masih kosong.</p><p class="muted small-note">Klik ♡ di produk "Segera Hadir" untuk menambahkannya.</p><a class="btn btn-primary btn-sm" href="katalog.html?status=soon">Lihat produk segera hadir</a></div>`;
+      foot.innerHTML = "";
+      return;
+    }
     if (!cart.length) {
       step = "cart";
       $("drawerTitle").textContent = "Keranjang";
@@ -363,6 +504,13 @@
       saveCart();
       return;
     }
+    const uw = e.target.closest("button[data-unwish]");
+    if (uw) return toggleWish(uw.dataset.unwish);
+    const op = e.target.closest("button[data-open]");
+    if (op) {
+      closeDrawer();
+      return openModal(byId(op.dataset.open));
+    }
     const rm = e.target.closest("button[data-rm]");
     if (rm) {
       cart.splice(Number(rm.dataset.rm), 1);
@@ -423,13 +571,15 @@
     updateBadges();
   }
 
-  document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", openDrawer));
+  document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", () => openDrawer("cart")));
+  document.querySelectorAll("[data-open-wish]").forEach((b) => b.addEventListener("click", () => openDrawer("wish")));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!modal.hidden) closeModal();
     else if (!drawer.hidden) closeDrawer();
   });
   renderCart();
+  loadCounts();
 
   // ---------- Tempat belanja ----------
   const stores = [

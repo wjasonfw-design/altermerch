@@ -13,4 +13,7 @@ window.STORE_CONFIG = {
   },
   // Nomor WhatsApp admin untuk pre-order / pertanyaan (format 62xxxx, tanpa +)
   whatsapp: "", // TODO: isi nomor WA admin, contoh "6281234567890"
+  // URL Web App Google Apps Script untuk mencatat wishlist & minat pembeli ke Google Sheet.
+  // Cara buat: lihat tools/PANDUAN-WISHLIST.md. Kosongkan = wishlist hanya tersimpan di browser pembeli.
+  wishlistEndpoint: "",
 };

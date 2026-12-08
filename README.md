@@ -33,3 +33,10 @@ Catatan: GitHub Pages gratis hanya untuk repository **public**. Untuk repository
 
 ## Coba di komputer sendiri
 Buka `index.html` langsung di browser.
+
+## Keranjang & checkout
+- Pembeli tidak perlu login (checkout tamu). Keranjang disimpan di browser pembeli.
+- Saat checkout, pembeli isi nama, no. WA, dan alamat, lalu pesanan terkirim sebagai pesan WhatsApp ke admin.
+- **Wajib:** isi `whatsapp` di `assets/config.js` dengan nomor admin (format `62812xxxx`). Kalau kosong, pembeli hanya bisa menyalin detail pesanan.
+- Hanya produk berstatus `ready` / `preorder` **dan** punya `price` yang bisa masuk keranjang.
+- Tabel ukuran jersey ada di `SIZE_CHARTS` di `assets/products.js` (angka saat ini estimasi, sesuaikan dengan vendor).

@@ -5,8 +5,31 @@
 //  image: path gambar di assets/img/ (kosongkan untuk placeholder)
 //  Gambar produk non-jersey saat ini = MOCKUP SAMPLE, ganti dengan foto asli
 //  featured: true → tampil di "Koleksi Unggulan" beranda (maks. 4)
+//  variants: pilihan ukuran/varian (wajib dipilih sebelum masuk keranjang)
+//  sizeChart: kunci tabel ukuran di SIZE_CHARTS (opsional)
 //  links: opsional, link produk spesifik di marketplace
 // ============================================================
+// Ukuran jersey & tabel ukuran (cm). ESTIMASI — sesuaikan dengan pola vendor.
+const JERSEY_SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+window.SIZE_CHARTS = {
+  jersey: {
+    title: "Tabel Ukuran Jersey",
+    note: "Ukuran dalam cm, toleransi ±1–2 cm. Lebar dada diukur dari ketiak ke ketiak.",
+    columns: ["Ukuran", "Lebar Dada", "Panjang Badan", "Panjang Lengan"],
+    rows: [
+      ["XS", 46, 66, 19],
+      ["S", 48, 68, 20],
+      ["M", 50, 70, 21],
+      ["L", 52, 72, 22],
+      ["XL", 54, 74, 23],
+      ["2XL", 56, 76, 24],
+      ["3XL", 58, 78, 25],
+      ["4XL", 61, 80, 26],
+      ["5XL", 64, 82, 27],
+    ],
+  },
+};
+
 window.PRODUCTS = [
   {
     id: "homura-tee",
@@ -221,12 +244,57 @@ window.PRODUCTS = [
     desc: "Gelang silikon merah dengan emboss logo Alter Ego.",
     variants: [],
   },
+  {
+    id: "jersey-homura-26-27",
+    name: "Alter Ego Esports Homura 26/27 Official Jersey",
+    category: "Jersey",
+    game: "Umum",
+    status: "ready",
+    price: 585000,
+    image: "assets/img/jersey-homura-1.jpg",
+    imageBg: "light",
+    desc: "Jersey resmi musim 26/27 dengan artwork Homura. Bahan dry-fit, sponsor POCO.",
+    variants: JERSEY_SIZES,
+    sizeChart: "jersey",
+  },
+  {
+    id: "jersey-homura-26-27-v2",
+    name: "Alter Ego Esports Homura 26/27 Official Jersey (varian 2)",
+    category: "Jersey",
+    game: "Umum",
+    status: "ready",
+    price: 585000,
+    image: "assets/img/jersey-homura-2.jpg",
+    imageBg: "light",
+    desc: "Varian kedua jersey resmi musim 26/27 dengan artwork Homura.",
+    variants: JERSEY_SIZES,
+    sizeChart: "jersey",
+  },
+  {
+    id: "jersey-jogo-bonito-black",
+    name: "Alter Ego x ACFC Jogo Bonito Jersey - Black",
+    category: "Jersey",
+    game: "Umum",
+    status: "ready",
+    price: 295000,
+    image: "assets/img/jersey-jogo-bonito-black.jpg",
+    imageBg: "light",
+    desc: "Jersey kolaborasi Alter Ego x ACFC, warna hitam.",
+    variants: JERSEY_SIZES,
+    sizeChart: "jersey",
+  },
+  {
+    id: "jersey-jogo-bonito-yellow",
+    name: "Alter Ego x ACFC Jogo Bonito Jersey - Yellow",
+    category: "Jersey",
+    game: "Umum",
+    status: "ready",
+    price: 295000,
+    image: "assets/img/jersey-jogo-bonito-yellow.jpg",
+    imageBg: "light",
+    desc: "Jersey kolaborasi Alter Ego x ACFC, warna kuning.",
+    variants: JERSEY_SIZES,
+    sizeChart: "jersey",
+  },
 ];
 
-// Jersey resmi (dijual lewat toko resmi; tidak dikelola tim merch saat ini)
-window.JERSEYS = [
-  { name: "Alter Ego Esports Homura 26/27 Official Jersey", price: 585000, image: "assets/img/jersey-homura-1.jpg" },
-  { name: "Alter Ego Esports Homura 26/27 Official Jersey (varian 2)", price: 585000, image: "assets/img/jersey-homura-2.jpg" },
-  { name: "Alter Ego x ACFC Jogo Bonito Jersey - Black", price: 295000, image: "assets/img/jersey-jogo-bonito-black.jpg" },
-  { name: "Alter Ego x ACFC Jogo Bonito Jersey - Yellow", price: 295000, image: "assets/img/jersey-jogo-bonito-yellow.jpg" },
-];
